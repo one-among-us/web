@@ -421,8 +421,7 @@ initEditInfoData()
             font-weight: bold
 
         input:focus-visible
-            outline: 2px solid $color-text-main
-            outline-offset: 1px
+            outline: solid $color-text-light
 
     .button.submit
         margin-top: 30px
@@ -481,8 +480,7 @@ initEditInfoData()
                 background-color: $color-bg-dark-6
 
             input:focus-visible
-                outline: 2px solid $color-text-dark-main
-                outline-offset: 1px
+                outline: solid $color-text-dark-light
 
         .lang-tab
             background-color: $color-bg-dark-4
@@ -507,6 +505,10 @@ initEditInfoData()
         .input-box input
             border: 1px solid $color-text-main
 
+            &:focus-visible
+                outline: 2px solid $color-text-main
+                outline-offset: 1px
+
         .button.submit
             border: 2px solid $color-text-main
 
@@ -519,6 +521,9 @@ initEditInfoData()
 
             .input-box input
                 border-color: $color-text-dark-main
+
+                &:focus-visible
+                    outline-color: $color-text-dark-main
 
             .button.submit
                 border-color: $color-text-dark-main

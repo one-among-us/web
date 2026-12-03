@@ -467,10 +467,6 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         text-indent: 5px
         padding: 6px 30px 6px 12px
 
-        &:focus-visible
-            outline: 2px solid $color-text-main
-            outline-offset: 2px
-
     .search-date
         width: calc(50% - 68px)
         height: 36px
@@ -761,14 +757,15 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
             color: $color-text-dark-main
             background: rgba(255, 255, 255, 0.05)
 
-            &:focus-visible
-                outline-color: $color-text-dark-main
-
 @media (prefers-contrast: more)
     .search-bar
         .search-input
             border: 1px solid $color-text-main
             background-color: $color-bg-4
+
+            &:focus-visible
+                outline: 2px solid $color-text-main
+                outline-offset: 2px
 
         .layout-toggle
             border-color: $color-text-main
@@ -783,10 +780,18 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
                 border-color: $color-text-dark-main
                 background: $color-bg-dark-5
 
+                &:focus-visible
+                    outline-color: $color-text-dark-main
+
             .layout-toggle
                 border-color: $color-text-dark-main
 
         #profiles.list-layout .profile
             border-color: $color-text-dark-main
             background: $color-bg-dark-5
+
+@media (forced-colors: active)
+    .search-bar .search-input:focus-visible
+        outline: 2px solid Highlight
+        outline-offset: 2px
 </style>

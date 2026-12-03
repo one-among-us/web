@@ -83,10 +83,6 @@ input:focus
     .hy-input-placeholder
         background-color: red
 
-input:focus-visible
-    outline: 2px solid $color-text-main
-    outline-offset: 2px
-
 // Placeholder (From Vuesax)
 .hy-input-placeholder
 
@@ -127,14 +123,15 @@ input:focus ~ .hy-input-placeholder, .has-text .hy-input-placeholder
         background-color: hsl(35, 77%, 12%)
         color: #cdd6f4
 
-    input:focus-visible
-        outline-color: $color-text-dark-main
-
 @media (prefers-contrast: more)
     input
         background-color: $color-bg-4
         color: $color-text-main
         border: 1px solid $color-text-main
+
+    input:focus-visible
+        outline: 2px solid $color-text-main
+        outline-offset: 2px
 
     .hy-input-placeholder
         opacity: 0.9
@@ -146,6 +143,14 @@ input:focus ~ .hy-input-placeholder, .has-text .hy-input-placeholder
             color: $color-text-dark-main
             border-color: $color-text-dark-main
 
+        input:focus-visible
+            outline-color: $color-text-dark-main
+
         .hy-input-placeholder
             color: $color-text-dark-light
+
+@media (forced-colors: active)
+    input:focus-visible
+        outline: 2px solid Highlight
+        outline-offset: 2px
 </style>
