@@ -1,9 +1,10 @@
-import {getLang} from "@/logic/config";
+import {dataHost, getLang, t} from "@/logic/config";
 import {Icon} from "@/logic/icon";
 import {info} from "@/logic/utils";
 import moment from 'moment'
 import Swal from 'sweetalert2';
 import {getSwalTheme} from "@/logic/theme";
+import urljoin from "url-join";
 
 /**
  * https://github.com/moh3n9595/js-abbreviation-number
@@ -109,13 +110,85 @@ export function fetchWithLang(input: RequestInfo, init?: RequestInitWithParams):
     }), init)
 }
 
+export class HttpError extends Error {
+    status: number
+
+    constructor(status: number, message: string) {
+        super(message)
+        this.name = 'HttpError'
+        this.status = status
+    }
+}
+
+export class NetworkError extends Error {
+    constructor(cause: unknown) {
+        super(cause instanceof Error ? cause.message : String(cause))
+        this.name = 'NetworkError'
+    }
+}
+
+const BACKEND_DOWN_STATUSES = new Set([502, 503, 504, 521, 522, 523, 530])
+
+async function hasInternetConnection(): Promise<boolean> {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return false
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 3000)
+    try {
+        const res = await fetch(urljoin(dataHost, 'probabilities.json'), {
+            method: 'HEAD',
+            cache: 'no-store',
+            signal: controller.signal,
+        })
+        return res.ok
+    } catch {
+        return false
+    } finally {
+        clearTimeout(timer)
+    }
+}
+
+export async function isBackendDownError(err: unknown): Promise<boolean> {
+    if (err instanceof HttpError) {
+        return BACKEND_DOWN_STATUSES.has(err.status)
+    }
+    if (err instanceof NetworkError) {
+        return await hasInternetConnection()
+    }
+    return false
+}
+
+export async function showBackendError(err: unknown): Promise<void> {
+    const down = await isBackendDownError(err)
+    const msg = err instanceof Error ? err.message : String(err)
+    await Swal.fire({
+        title: t.nav_failed,
+        text: down ? t.nav_maintenance : t.nav_fail_reason + msg,
+        icon: 'error',
+        timer: 5000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+        showCloseButton: true,
+        theme: getSwalTheme()
+    })
+}
+
 /**
  * Fetch but handles errors better
  */
 export async function fetchText(url: string, init?: RequestInitWithParams): Promise<string> {
-    const response = await fetchWithParams(url, init)
+    let response: Response
+    try {
+        response = await fetchWithParams(url, init)
+    } catch (err) {
+        if (err instanceof TypeError) {
+            throw new NetworkError(err)
+        }
+        throw err
+    }
     const text = await response.text()
-    if (!response.ok) throw new Error(text)
+    if (!response.ok) throw new HttpError(response.status, text)
     return text
 }
 

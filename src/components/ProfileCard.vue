@@ -75,9 +75,9 @@ import {computed, ref, watch, onBeforeUnmount, nextTick} from 'vue'
 import {backendHost, dataHost, replaceUrlVars, t} from "@/logic/config";
 import {Person} from "@/logic/data";
 import {handleBirthdayToast, handleFlowerToast} from '@/logic/easterEgg';
-import {abbreviateNumber, getResponseSync, getTodayDate} from "@/logic/helper";
+import {abbreviateNumber, fetchText, getResponseSync, getTodayDate, isBackendDownError, showBackendError} from "@/logic/helper";
 import {BirthdayEntry, getTodayContext, isTodayBirthday} from "@/logic/birthday";
-import {info} from '@/logic/utils';
+import {error, info} from '@/logic/utils';
 import router from "@/router";
 import {Icon} from '@iconify/vue';
 import Swal from 'sweetalert2';
@@ -122,11 +122,18 @@ fetch(urljoin(dataHost, 'birthday-list.json'))
     })
 
 fetch(backendHost + `/flowers/get?id=${props.userid}`)
-    .then(it => it.text())
     .then(it => {
-        info(`Flowers: ${it}`)
-        flowers.value = parseInt(it)
+        if (!it.ok) throw new Error(String(it.status))
+        return it.text()
     })
+    .then(it => {
+        const count = parseInt(it)
+        if (!Number.isNaN(count)) {
+            info(`Flowers: ${it}`)
+            flowers.value = count
+        }
+    })
+    .catch(() => {})
 
 fetch(urljoin(dataHost, 'switch-pair.json'))
     .then(it => it.json())
@@ -151,16 +158,21 @@ function flower(): void {
     if (flowersGiven.value || loading.value.has('flower')) return
 
     loading.value.add('flower')
-    fetch(backendHost + `/flowers/give?id=${props.userid}`)
+    fetchText(backendHost + `/flowers/give?id=${props.userid}`)
         .then(() => {
             flowers.value += 1
             flowersGiven.value = true
             localStorage.setItem(`last_flower_given@${props.userid}`, getTodayDate())
+            handleFlowerToast(props.p.name)
+            if (isBirthday.value) handleBirthdayToast(props.p.name)
+        })
+        .catch(async err => {
+            error(err)
+            if (await isBackendDownError(err)) {
+                await showBackendError(err)
+            }
         })
         .finally(() => loading.value.delete('flower'))
-
-    handleFlowerToast(props.p.name)
-    if (isBirthday.value) handleBirthdayToast(props.p.name)
 }
 
 function onSwitchClick(e: MouseEvent) {

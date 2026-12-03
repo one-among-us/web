@@ -50,7 +50,7 @@ import MarkdownTooltip from "@/components/MarkdownTooltip.vue";
 import SubmitPrompt, {CaptchaResponse} from "@/components/SubmitPrompt.vue";
 import {backendHost, t} from "@/logic/config";
 import {Comment, Person} from "@/logic/data";
-import {fetchText, trim} from "@/logic/helper";
+import {fetchText, showBackendError, trim} from "@/logic/helper";
 import {error, info} from "@/logic/utils";
 import Swal from 'sweetalert2';
 import {getSwalTheme} from "@/logic/theme";
@@ -179,18 +179,9 @@ function submitRequest(captchaResponse: CaptchaResponse) {
                     textInput.value = "";
                     resizeInput()
                 })
-                .catch(err => {
+                .catch(async err => {
                     error(err);
-                    Swal.fire({
-                        title: t.nav_failed,
-                        text: t.nav_fail_reason + err.message,
-                        icon: 'error',
-                        timer: 5000,
-                        timerProgressBar: true,
-                        showConfirmButton: false,
-                        showCloseButton: false,
-                        theme: getSwalTheme()
-                    })
+                    await showBackendError(err)
                     resizeInput()
                 })
         })

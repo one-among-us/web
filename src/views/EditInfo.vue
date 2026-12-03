@@ -52,7 +52,7 @@ import {reactive, ref, toRef} from 'vue'
 import SubmitPrompt, {CaptchaResponse} from "@/components/SubmitPrompt.vue";
 import {backendHost, getLang, i18n, Lang, langDefs, peopleUrl, t} from "@/logic/config";
 import {parsePeopleJson, Person} from "@/logic/data";
-import {fetchText} from "@/logic/helper";
+import {fetchText, showBackendError} from "@/logic/helper";
 import {error, info} from "@/logic/utils";
 import router from "@/router";
 import Swal from 'sweetalert2';
@@ -292,15 +292,7 @@ function submitRequest(p: CaptchaResponse): void {
                 })
                 .catch(err => {
                     error(err);
-                    Swal.fire({
-                        title: t.nav_failed,
-                        text: t.nav_fail_reason + err.message,
-                        icon: "error",
-                        timer: 5000,
-                        timerProgressBar: true,
-                        showConfirmButton: false,
-                        theme: getSwalTheme()
-                    })
+                    showBackendError(err)
                 })
         })
     })
