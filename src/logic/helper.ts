@@ -84,8 +84,11 @@ export function reconstructUrl(input: URL | RequestInfo, callback: (URL) => URL 
  * Fetch with url parameters
  */
 export function fetchWithParams(input: URL | RequestInfo, init?: RequestInitWithParams): Promise<Response> {
+    if (!init?.params) return fetch(input, init)
     return fetch(reconstructUrl(input, u => {
-        u.search = new URLSearchParams(init?.params ?? {}).toString()
+        for (const [k, v] of Object.entries(init.params!)) {
+            u.searchParams.set(k, v)
+        }
     }), init)
 }
 
