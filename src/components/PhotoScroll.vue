@@ -99,14 +99,6 @@ const rotations = computed<number[]>(() =>
                 outline: 3px solid $color-text-main
                 outline-offset: 3px
 
-[data-theme="dark"]
-    #PhotoScroll .photo-stack-btn:focus-visible img.stacked:first-child
-        outline-color: $color-text-dark-main
-
-@media (forced-colors: active)
-    #PhotoScroll .photo-stack-btn:focus-visible img.stacked:first-child
-        outline: 3px solid Highlight
-
     img.stacked
         position: absolute
         max-height: 180px
@@ -114,6 +106,14 @@ const rotations = computed<number[]>(() =>
         left: 0
         top: 50%
         cursor: zoom-in
+
+[data-theme="dark"]
+    #PhotoScroll .photo-stack-btn:focus-visible img.stacked:first-child
+        outline-color: $color-text-dark-main
+
+@media (forced-colors: active)
+    #PhotoScroll .photo-stack-btn:focus-visible img.stacked:first-child
+        outline: 3px solid Highlight
 
 
 </style>
