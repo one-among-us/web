@@ -4,7 +4,6 @@ export const backendHost = 'https://backend.one-among.us'
 // export const backendHost = 'http://localhost:43482'
 export const dataHost = 'https://data.one-among.us'
 // export const dataHost = 'http://localhost:8080'
-export const captchaSiteKey = '6LcbpzQdAAAAAN-J3dWZsi1t_ZRNT-ybUbmsQmH_'
 
 export function peopleUrl(id: string): string {
     return urljoin(dataHost, 'people', id)
@@ -137,7 +136,9 @@ export const i18n = {
         "nav_will_submit": "Submit?",
         "nav_req_name": "Thank you! Your nickname, Please?",
         "nav_req_anonymous": "(You don't have to leave a nickname.)",
-        "nav_reCAPTCHA": "Click the reCAPTCHA below to submit.",
+        altcha: {
+            verifying: "Verifying...",
+        },
         "nav_comments": "Remembrances",
         "nav_comment_placeholder": "Add a message... (Markdown supported)",
         "nav_comment_status": "chars (draft saved)",
@@ -265,7 +266,9 @@ export const i18n = {
         "nav_will_submit": "要提交编辑嘛?",
         "nav_req_name": "谢谢你! 请留下你的昵称",
         "nav_req_anonymous": " (如果不想留名字也可以填匿名哦) ",
-        "nav_reCAPTCHA": "点击下面的验证码就可以提交啦! ",
+        altcha: {
+            verifying: "正在验证...",
+        },
         "nav_comments": "留言",
         "nav_comment_placeholder": "添加留言... （支持 Markdown）",
         "nav_comment_status": "字（已存草稿）",
@@ -393,7 +396,9 @@ export const i18n = {
         "nav_will_submit": "要提交編輯嘛?",
         "nav_req_name": "謝謝你! 請留下你的暱稱",
         "nav_req_anonymous": " (不想留名字的話...匿名也是可以的哦) ",
-        "nav_reCAPTCHA": "點一下底下的reCAPTCHA就可以提交啦! ",
+        altcha: {
+            verifying: "正在驗證...",
+        },
         "nav_comments": "留言",
         "nav_comment_placeholder": "添加留言... （支援 Markdown）",
         "nav_comment_status": "字（草案已儲存）",
