@@ -6,20 +6,22 @@
             <div class="spacer"/>
             <div id="buttons" v-if="!screenshotMode">
                 <div class="button-container">
-                    <el-tooltip content="献花" :show-after="1000" :disabled="flowersGiven || loading.has('flower')">
+                    <el-tooltip :content="t.button.flower" :show-after="1000" :disabled="flowersGiven || loading.has('flower')">
                         <button type="button" class="button anim fbox-vcenter" @click="flower"
-                             :class="(flowersGiven || loading.has('flower')) ? 'disabled' : ''" aria-label="献花">
-                            <IEpCheck v-if="flowersGiven"/>
-                            <Icon class="iconR" icon="line-md:cake" v-else-if="isBirthday && !loading.has('flower')"/>
-                            <IEpLollipop v-else-if="!loading.has('flower')"/>
-                            <IEpLoading v-else/>
+                             :class="(flowersGiven || loading.has('flower')) ? 'disabled' : ''"
+                             :aria-disabled="flowersGiven || loading.has('flower')"
+                             :aria-label="flowersGiven ? t.button.flowered : t.button.flower">
+                            <IEpCheck v-if="flowersGiven" aria-hidden="true"/>
+                            <Icon class="iconR" icon="line-md:cake" v-else-if="isBirthday && !loading.has('flower')" aria-hidden="true"/>
+                            <IEpLollipop v-else-if="!loading.has('flower')" aria-hidden="true"/>
+                            <IEpLoading v-else aria-hidden="true"/>
                         </button>
                     </el-tooltip>
-                    <div class="text-under-button">{{ flowerText }}</div>
+                    <div class="text-under-button" aria-live="polite">{{ flowerText }}<span class="sr-only"> {{ t.button.flowers_count }}</span></div>
                 </div>
                 <div class="button-container edit">
-                    <button class="button anim fbox-vcenter" @click="edit" aria-label="Edit">
-                        <IEpEdit/>
+                    <button type="button" class="button anim fbox-vcenter" @click="edit" :aria-label="t.button.edit">
+                        <IEpEdit aria-hidden="true"/>
                     </button>
                     <div class="text-under-button" aria-hidden="true">Edit</div>
                 </div>
@@ -29,7 +31,7 @@
         <!-- Vertical Alignment of info section -->
         <div id="right">
             <div id="name-box">
-                <span id="name-text" :ref="setNameTextEl">{{ p.name }}</span>
+                <h1 id="name-text" :ref="setNameTextEl">{{ p.name }}</h1>
                 <span id="id">@{{ p.id }}</span>
             </div>
             <div id="hr"/>
@@ -41,7 +43,7 @@
                             class="value born-toggle"
                             @click="toggleBornDisplay"
                             :title="showSolarBorn ? '' : p.solarBorn"
-                            :aria-label="showSolarBorn ? 'Show lunar date' : 'Show solar date'">
+                            :aria-label="showSolarBorn ? t.button.show_lunar : t.button.show_solar">
                         <transition name="born-fade" mode="out-in">
                             <span :key="showSolarBorn ? 'solar' : 'lunar'">{{ showSolarBorn ? p.solarBorn : info[1] }}</span>
                         </transition>
@@ -60,7 +62,7 @@
             </div>
         </div>
 
-        <a class="switchButton" v-if="canSwitch" v-bind:href="target" v-on:click="switchWarn()" draggable="false">
+        <a class="switchButton" v-if="canSwitch" :href="target || '#'" v-on:click="onSwitchClick($event)" :aria-label="t.button.switch_profile" draggable="false">
             <SwitchButton/>
         </a>
 
@@ -161,21 +163,26 @@ function flower(): void {
     if (isBirthday.value) handleBirthdayToast(props.p.name)
 }
 
+function onSwitchClick(e: MouseEvent) {
+    if (!inWarning.value) return;
+    e.preventDefault();
+    switchWarn();
+}
+
 function switchWarn() {
     if (!inWarning.value) return;
     Swal.fire({
         title: t.switch_warning.title,
         text: t.switch_warning.text,
         icon: 'warning',
-        showCancelButton: false,
-        showCloseButton: false,
+        showCancelButton: true,
+        cancelButtonText: t.button.close,
+        showCloseButton: true,
         showConfirmButton: true,
         allowOutsideClick: false,
         timer: 300000,
         timerProgressBar: true,
         iconColor: '#d20f39',
-        allowEscapeKey: false,
-        allowEnterKey: false,
         customClass: { popup: 'view-limit-alert' },
         theme: getSwalTheme()
     }).then((result) => {
@@ -338,7 +345,7 @@ div:has(.view-limit-alert)
     right: 20px
 
 .switchButton:hover
-    transform: translate(-1px -1px)
+    transform: translate(-1px, -1px)
     filter: drop-shadow(2px 2px 0.75px rgba(166, 134, 89, 0.32))
 
 #info
@@ -388,7 +395,7 @@ div:has(.view-limit-alert)
         #name-text
             font-size: 1.7em
             font-weight: bold
-            margin-right: 8px
+            margin: 0 8px 0 0
 
     #hr
         width: 100%

@@ -53,3 +53,19 @@
       border-style: solid
       border-width: 1px
       border-image: repeating-linear-gradient(45deg, #aed6fa, #aed6fa 10px, #ddeffc 10px, #ddeffc 20px) 1
+
+@media (prefers-contrast: more)
+  .markdown-content
+    a
+      text-decoration: underline
+      text-underline-offset: 2px
+
+    blockquote
+      border-left-width: 4px
+      border-left-color: $color-text-special
+
+[data-theme="dark"]
+  @media (prefers-contrast: more)
+    .markdown-content
+      blockquote
+        border-left-color: $color-text-dark-special

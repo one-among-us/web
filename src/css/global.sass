@@ -221,8 +221,60 @@ svg.icon
 .katex-html
   display: none
 
+.sr-only
+  position: absolute
+  width: 1px
+  height: 1px
+  padding: 0
+  margin: -1px
+  overflow: hidden
+  clip: rect(0, 0, 0, 0)
+  white-space: nowrap
+  border: 0
+
+.skip-link
+  position: fixed
+  top: -100px
+  left: 16px
+  z-index: 2000
+  padding: 8px 14px
+  background: $color-bg-6
+  color: $color-text-main
+  border: 2px solid $color-text-main
+  border-radius: 6px
+  text-decoration: none
+  font-weight: bold
+
+  &:focus-visible
+    top: 16px
+    outline: 2px solid $color-text-main
+    outline-offset: 2px
+
+#main-content:focus
+  outline: none
+
+// Global focus-visible indicator
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible
+  outline: 2px solid $color-text-main
+  outline-offset: 2px
+
 [data-theme="dark"]
-  .color-hightlight
+  .skip-link
+    background: $color-bg-dark-6
+    color: $color-text-dark-main
+    border-color: $color-text-dark-main
+
+    &:focus-visible
+      outline-color: $color-text-dark-main
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible
+    outline-color: $color-text-dark-main
+
+  .color-highlight
     color: $c-highlight-dark
 
   .hy-button
@@ -245,3 +297,49 @@ svg.icon
 
     span
       opacity: 1
+
+@media (prefers-contrast: more)
+  :root
+    --oau-text-main: #3d280e
+    --oau-text-light: #5c401c
+    --oau-text-desc: #4f3616
+    --oau-text-anonymous: #5c401c
+    --oau-text-special: #a81c11
+    --oau-bg-6: #ffe8d1
+    --oau-bg-5: #fff6ec
+    --oau-bg-4: #ffffff
+    --oau-text-dark-main: #ffe4db
+    --oau-text-dark-light: #ffebc9
+    --oau-text-dark-desc: #ffded3
+    --oau-text-dark-anonymous: #ffebc9
+    --oau-text-dark-special: #ff9aa8
+    --oau-bg-dark-6: #241c14
+    --oau-bg-dark-5: #17120d
+    --oau-bg-dark-4: #0b0907
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible
+    outline-width: 3px
+
+  .hy-button,
+  .round-button
+    border-width: 2px
+
+@media (forced-colors: active)
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible
+    outline: 2px solid Highlight
+    outline-offset: 2px
+
+  .hy-button,
+  .round-button
+    border: 2px solid ButtonText
+
+@media (prefers-reduced-motion: reduce)
+  *, *::before, *::after
+    animation-duration: 0.01ms !important
+    animation-iteration-count: 1 !important
+    transition-duration: 0.01ms !important
+    scroll-behavior: auto !important

@@ -178,7 +178,7 @@ export function handleEasterEgg(userid?: string) {
                         position: "top-end",
                         title: "未闻花名",
                         html: `<p style="text-align: left">我们仍未知道妳喜欢的名字, <br />正如我们从未知道那天所看见的花的名字</p>`,
-                        iconHtml: `<img style="width: 64px;height: 64px;border: none" src="/img/clip.png"></img>`,
+                        iconHtml: `<img alt="" style="width: 64px;height: 64px;border: none" src="/img/clip.png"></img>`,
                         iconColor: "#00000000",
                         timer: 5000,
                         showConfirmButton: false,

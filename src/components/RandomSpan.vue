@@ -50,8 +50,16 @@ function delayTime(n: number): number {
 </script>
 
 <template>
-    <span class="markdown-content random-span" @click="roll()">
-        <transition-group name="rspan" tag="span" class="rspan-group">
+    <span
+        class="markdown-content random-span"
+        :role="noClick ? undefined : 'button'"
+        :tabindex="noClick ? undefined : 0"
+        :aria-label="noClick ? undefined : m"
+        @click="roll()"
+        @keydown.enter.prevent="roll()"
+        @keydown.space.prevent="roll()"
+    >
+        <transition-group name="rspan" tag="span" class="rspan-group" :aria-hidden="noClick ? undefined : 'true'">
             <span
                 class="markdown-content"
                 v-for="i of [...m.split('').keys()]"

@@ -1,4 +1,4 @@
-# 聯繫我們
+## 聯繫我們
 
 這個網站目前由一個非營利組織的誌願者團隊維護，原始碼共享於 [One Among Us 的 GitHub 組織頁面](https://github.com/one-among-us)。
 

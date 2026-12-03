@@ -1,4 +1,4 @@
-# Contact US
+## Contact US
 
 This site is currently maintained by a team of volunteers of a non-profit organization. Source code is on [One Among Us GitHub organization page](https://github.com/one-among-us).  
 

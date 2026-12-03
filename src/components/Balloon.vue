@@ -1,6 +1,6 @@
 <template>
-    <div class="balloon fly-to-top" v-bind:id="db" v-on:mouseover="mouseover()">
-        <img v-bind:src="sourceImg" class="balloonImg" v-bind:style="styles"/>
+    <div class="balloon fly-to-top" aria-hidden="true" v-bind:id="db" v-on:mouseover="mouseover()">
+        <img v-bind:src="sourceImg" alt="" class="balloonImg" v-bind:style="styles"/>
     </div>
 </template>
 

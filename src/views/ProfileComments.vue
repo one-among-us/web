@@ -1,6 +1,6 @@
 <template>
     <div id="ProfileComments" class="markdown-content">
-        <h1>{{ p.id == 'tdor' ? t.tdor_comment : t.nav_comments }}</h1>
+        <component :is="p.id == 'tdor' ? 'h1' : 'h2'">{{ p.id == 'tdor' ? t.tdor_comment : t.nav_comments }}</component>
 
         <!-- Comments -->
         <transition-group tag="div" role="list" name="comment-list" id="comments" v-if="p.comments.length > 0">
@@ -11,13 +11,15 @@
                     <span class="from" v-else>——{{ c.submitter }}</span>
 
                     <!-- Replies -->
-                    <div class="replies" v-if="c.replies.length" role="list">
-                        <div class="reply-title">{{ t.nav_comment_in_reply_to }} @{{ c.submitter }}</div>
-                        <div class="reply" v-for="(r, idx) in c.replies" :key="idx" role="listitem">
-                            <article>
-                                <span class="content" v-html="r.content"></span>
-                                <span class="from">——{{ r.submitter }}</span>
-                            </article>
+                    <div class="replies" v-if="c.replies.length">
+                        <div class="reply-title" :id="`reply-title-${c.id}`">{{ t.nav_comment_in_reply_to }} @{{ c.submitter }}</div>
+                        <div role="list" :aria-labelledby="`reply-title-${c.id}`">
+                            <div class="reply" v-for="(r, idx) in c.replies" :key="idx" role="listitem">
+                                <article>
+                                    <span class="content" v-html="r.content"></span>
+                                    <span class="from">——{{ r.submitter }}</span>
+                                </article>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -32,7 +34,7 @@
                 <span class="char-count unselectable">{{ trim(textInput.trim(), '\n').length }} {{
                         t.nav_comment_status
                     }}</span>
-                <button type="button" @click="btnSend" class="unstyled-button" aria-label="Submit"><IFasPaperPlane class="icon"/></button>
+                <button type="button" @click="btnSend" class="unstyled-button" :aria-label="t.nav_submit"><IFasPaperPlane class="icon" aria-hidden="true"/></button>
             </div>
 
             <MarkdownTooltip text-area-id="comment-textarea"></MarkdownTooltip>
@@ -320,4 +322,30 @@ onMounted(() => {
 
         textarea::placeholder
             color: $color-text-dark-light !important
+
+@media (prefers-contrast: more)
+    .comment
+        .from.anonymous
+            opacity: 1
+
+    #add-comment
+        textarea
+            border: 1px solid $color-text-main
+            background: $color-bg-4
+
+        textarea::placeholder
+            opacity: 1
+
+    [data-theme="dark"]
+        .comment
+            .from.anonymous
+                opacity: 1 !important
+
+        #add-comment
+            textarea
+                border: 1px solid $color-text-dark-main
+                background: $color-bg-dark-5 !important
+
+            textarea::placeholder
+                opacity: 1
 </style>

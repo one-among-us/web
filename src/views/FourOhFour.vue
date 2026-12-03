@@ -1,7 +1,7 @@
 <template>
-    <main class="four-oh-four unselectable">
+    <main id="main-content" tabindex="-1" class="four-oh-four unselectable">
         <div class="top" aria-hidden="true"></div>
-        <div role="heading" class="title" aria-level="2">404</div>
+        <div role="heading" class="title" aria-level="1">404</div>
         <div class="sub">这个页面不见了</div>
         <div class="click"><a href="javascript:history.back()">返回</a></div>
         <div class="bottom" aria-hidden="true"></div>
@@ -49,5 +49,20 @@ onMounted(() => {
 
     .bottom
         flex-grow: 2
+
+@media (prefers-contrast: more)
+    .four-oh-four
+        .title
+            color: $color-text-main
+            background-color: transparent
+            text-shadow: none
+
+        .click a
+            text-decoration: underline
+            text-underline-offset: 2px
+
+    [data-theme="dark"]
+        .four-oh-four .title
+            color: $color-text-dark-main
 
 </style>

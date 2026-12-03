@@ -1,11 +1,11 @@
 <template>
-    <main>
+    <main id="main-content" tabindex="-1">
         <div v-if="p" :class="{screenshot: screenshotMode}" class="profile-page">
             <ProfileCard v-if="pid != 'tdor'" :p="p" :screenshot-mode="screenshotMode" :userid="pid"
                          class="profile-card"/>
 
             <MDX v-if="pid != 'tdor'" :code="compiledMdxCode" class="content"/>
-            <template v-if="!screenshotMode"><Balloon v-for="i of isBirthday" :key="i"/></template>
+            <template v-if="!screenshotMode && !reducedMotion"><Balloon v-for="i of isBirthday" :key="i"/></template>
 
             <ProfileComments v-if="p.comments && !screenshotMode" :p="p" class="comments"/>
         </div>
@@ -26,6 +26,7 @@ import {sunriseTime, sunsetTime} from "@/logic/sunset";
 import ProfileComments from "@/views/ProfileComments.vue";
 import Swal from 'sweetalert2';
 import {getSwalTheme} from "@/logic/theme";
+import router from "@/router";
 import urljoin from "url-join";
 import {getParams} from '@/logic/uwu'
 
@@ -45,6 +46,7 @@ const props = withDefaults(defineProps<{
 const p = ref<Person | null>(null)
 const compiledMdxCode = ref('')
 const isBirthday = ref<number[]>([])
+const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 const pid = computed(() => props.userid == 'tdov' ? 'tdor' : props.userid)
 
@@ -117,12 +119,16 @@ function checkViewLimit(): boolean | void {
             title: t.view_limit.title,
             text: t.view_limit.error,
             icon: 'error',
-            showConfirmButton: false,
+            showConfirmButton: true,
+            confirmButtonText: t.nav_home,
             allowOutsideClick: false,
             customClass: { popup: 'view-limit-alert' },
             allowEscapeKey: false,
-            allowEnterKey: false,
             theme: getSwalTheme()
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.push('/')
+            }
         })
 
         const observer = new MutationObserver((changes) => {
@@ -166,6 +172,7 @@ function createdLogic(): void {
             try {
                 p.value = parsePeopleJson(it)
                 if (pid.value == 'tdor' && p.value) p.value.id = 'tdor'
+                if (p.value?.name) document.title = `${p.value.name} - ${t.a11y.site_title}`
             }
             catch {
                 window.open('/404', '_self')

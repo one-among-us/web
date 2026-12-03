@@ -20,7 +20,7 @@ const spans = computed(() => {
 </script>
 
 <template>
-    <div class="sakura-container">
+    <div class="sakura-container" aria-hidden="true">
         <div class="sakura" v-html="spans"/>
     </div>
 </template>

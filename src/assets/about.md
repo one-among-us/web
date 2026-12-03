@@ -1,4 +1,4 @@
-# 联系我们
+## 联系我们
 
 这个网站目前由一个非营利组织的志愿者团队维护。源代码共享于 [One Among Us 的 GitHub 组织页面](https://github.com/one-among-us)。
 

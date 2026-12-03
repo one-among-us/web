@@ -1,3 +1,5 @@
+import {t} from "@/logic/config";
+
 /**
  * Find the parent element with the given class, or null if not found
  *
@@ -39,19 +41,33 @@ export function initSpoilers() {
         const post = findParent("post", spoiler)
         const siblingSpoilers = post?.querySelectorAll(".spoiler")
 
+        function syncSpoilerState(target: Element) {
+            const visible = target.classList.contains("spoiler-visible")
+            target.setAttribute("aria-expanded", String(visible))
+            const inner = target.firstElementChild
+            if (inner) {
+                inner.setAttribute("aria-hidden", String(!visible))
+            }
+        }
+
         function handleSpoiler() {
             spoiler.classList.toggle("spoiler-visible")
+            syncSpoilerState(spoiler)
             console.log(`Spoiler clicked: ${spoiler}`);
 
             // Toggle sibling spoilers if they are in the same post
             if (post) siblingSpoilers?.forEach(it => {
-                if (it != spoiler) it.classList.toggle("spoiler-visible")
+                if (it != spoiler) {
+                    it.classList.toggle("spoiler-visible")
+                    syncSpoilerState(it)
+                }
             })
         }
 
         // If the spoiler is wrapped in a link, handle link clicks specially
         const link = findParentByTag("a", spoiler)
         if (link) {
+            syncSpoilerState(spoiler)
             link.addEventListener('click', (e) => {
                 // If the spoiler is already visible, let the link work as normal
                 if (spoiler.classList.contains("spoiler-visible")) return
@@ -64,7 +80,19 @@ export function initSpoilers() {
             return
         }
 
+        spoiler.setAttribute("role", "button")
+        spoiler.setAttribute("tabindex", "0")
+        spoiler.setAttribute("aria-label", t.a11y.spoiler_toggle)
+        syncSpoilerState(spoiler)
+
         // Add event listener
         spoiler.addEventListener('click', handleSpoiler)
+        spoiler.addEventListener('keydown', (e: Event) => {
+            const ke = e as KeyboardEvent
+            if (ke.key === 'Enter' || ke.key === ' ') {
+                ke.preventDefault()
+                handleSpoiler()
+            }
+        })
     })
 }

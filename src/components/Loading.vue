@@ -23,7 +23,7 @@
             stroke-linecap="round"
         ></circle>
     </svg>
-    <div v-text="getText()" class="loadingMessage"/>
+    <div v-text="getText()" class="loadingMessage" role="status" aria-live="polite"/>
 </template>
 
 <script setup lang="ts">

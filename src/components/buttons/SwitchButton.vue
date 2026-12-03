@@ -1,5 +1,5 @@
 <template>
-    <svg xmlns="http://www.w3.org/2000/svg" class="switching" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" class="switching" viewBox="0 0 24 24" aria-hidden="true">
         <g
             fill="none"
             stroke="rgba(166, 134, 89, 0.84)"

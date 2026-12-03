@@ -47,7 +47,7 @@ function switchEasterEgg() {
         showConfirmButton: false,
         showCancelButton: false,
         timerProgressBar: true,
-        iconHtml: `<img style="width: 64px;height: 64px;border: none" src="/img/easterEgg.png"></img>`,
+        iconHtml: `<img alt="" style="width: 64px;height: 64px;border: none" src="/img/easterEgg.png"></img>`,
         iconColor: "#00000000",
         theme: getSwalTheme()
     })

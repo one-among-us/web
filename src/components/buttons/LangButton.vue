@@ -16,7 +16,7 @@ function click(id: Lang) {
 </script>
 
 <template>
-    <div class="lang-buttons">
+    <div id="lang-menu" class="lang-buttons">
         <button type="button" class="clickable hy-button round-button"
              @click="() => click(l)" v-for="l in targets" :key="l">
             {{ supportedLang[l] }}

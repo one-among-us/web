@@ -1,12 +1,16 @@
 <template>
+    <a href="#main-content" class="skip-link">{{ t.a11y.skip_to_content }}</a>
     <Divider height="5px"/>
     <header id="title" class="fbox-vcenter unselectable" v-if="['Home', 'About'].includes(String(route.name))">
-        <div role="heading" aria-level="1" id="title-txt" v-if="!uwu">那些秋叶</div>
+        <h1 id="title-txt" v-if="!uwu">那些秋叶</h1>
         <div id="title-sub" v-if="!uwu">One Among Us</div>
-        <img src="/kawaii.oau.png" class="kawaii" v-if="uwu" alt="One Among Us 秋の葉ものがたり"/>
+        <template v-else>
+            <h1 class="sr-only">那些秋叶 - One Among Us</h1>
+            <img src="/kawaii.oau.png" class="kawaii" alt="One Among Us 秋の葉ものがたり"/>
+        </template>
     </header>
 
-    <nav id="nav" class="fbox-vcenter unselectable">
+    <nav id="nav" class="fbox-vcenter unselectable" :aria-label="t.a11y.nav_label">
         <div>
             <router-link class="router-link" to="/">{{ t.nav_home }}</router-link>
             <router-link class="router-link" to="/about">{{ t.nav_contact }}</router-link>
@@ -18,12 +22,12 @@
     <Divider height="5px"/>
 
     <GlobalButton/>
-    <Sakura :count="50" v-if="!route.path.startsWith('/__screenshot') && (isTdorPeriod() || (isEaster() && !shouldShowFireworks() && (gaussian() < 0.36)))"/>
-    <Fireworks :count="6" v-if="!route.path.startsWith('/__screenshot') && shouldShowFireworks()"/>
+    <Sakura :count="50" v-if="!reducedMotion && !route.path.startsWith('/__screenshot') && (isTdorPeriod() || (isEaster() && !shouldShowFireworks() && (gaussian() < 0.36)))"/>
+    <Fireworks :count="6" v-if="!reducedMotion && !route.path.startsWith('/__screenshot') && shouldShowFireworks()"/>
 </template>
 
 <script setup lang="ts">
-import {onMounted, onUpdated} from 'vue'
+import {onMounted, onUpdated, ref} from 'vue'
 import {useRoute} from 'vue-router'
 import GlobalButton from "@/components/buttons/GlobalButton.vue";
 import Divider from "@/components/divider.vue";
@@ -35,10 +39,13 @@ import {gaussian, isTdovPeriod, isTdorPeriod} from "@/logic/helper";
 import {applyTheme, getTheme} from "@/logic/theme";
 import {info, logPrefixCss} from "@/logic/utils";
 import {isUwU} from "@/logic/uwu";
-import {getLang, t} from './logic/config';
+import {applyDocumentLang, getLang, t} from './logic/config';
 
 const route = useRoute()
 const uwu = isUwU()
+const reducedMotion = ref(
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+)
 
 if (!localStorage.getItem('showBtn'))
     localStorage.setItem('showBtn', '1')
@@ -60,9 +67,13 @@ onMounted(() => {
 
     const appEl = document.getElementById("app")
     if (appEl) appEl.dataset.lang = getLang()
+    applyDocumentLang()
     applyTheme()
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         applyTheme();
+    })
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+        reducedMotion.value = e.matches
     })
 })
 
@@ -107,6 +118,11 @@ onUpdated(() => {
 
     #app
         color: $color-text-dark-main
+
+@media (prefers-contrast: more)
+    [data-theme="dark"]
+        body
+            background: #000000
 </style>
 
 <!-- Scoped Style -->
@@ -121,6 +137,8 @@ onUpdated(() => {
 
     #title-txt
         font-size: x-large
+        font-weight: normal
+        margin: 0
 
     #title-sub
         color: $color-text-light
@@ -173,4 +191,9 @@ onUpdated(() => {
 
     #router
         background-color: $color-bg-dark-4
+
+@media (prefers-contrast: more)
+    #nav a
+        text-decoration: underline
+        text-underline-offset: 3px
 </style>

@@ -81,6 +81,23 @@ export function getLang(): Lang {
 export function setLang(name: Lang) {
     if (name in zhMap) name = zhMap[name]
     localStorage.setItem('lang', name)
+    if (typeof document !== 'undefined') {
+        document.documentElement.lang = getHtmlLang(name)
+    }
+}
+
+export function getHtmlLang(lang: Lang = getLang()): string {
+    switch (lang) {
+        case 'zh_hans': return 'zh-Hans'
+        case 'zh_hant': return 'zh-Hant'
+        case 'en': return 'en'
+    }
+}
+
+export function applyDocumentLang() {
+    if (typeof document !== 'undefined') {
+        document.documentElement.lang = getHtmlLang()
+    }
 }
 
 export const limit = { warningLimit: 10, errorLimit: 20, cooldown: 30 }
@@ -164,10 +181,22 @@ export const i18n = {
         button: {
             light: "Light",
             dark: "Dark",
+            switch_to_dark: "Switch to dark theme",
+            switch_to_light: "Switch to light theme",
             top: "Go to top",
-            language: "Other Languages"
+            language: "Other Languages",
+            close: "Close",
+            flower: "Give a flower",
+            flowered: "Flower already given today",
+            flowers_count: "flowers",
+            edit: "Edit profile",
+            show_solar: "Show solar date",
+            show_lunar: "Show lunar date",
+            switch_profile: "Switch to related profile",
+            controls_label: "Page controls",
         },
         markdown_tooltip: {
+            toolbar: "Text formatting",
             bold: "Bold",
             italic: "Italic",
             underline: "Underline",
@@ -178,6 +207,28 @@ export const i18n = {
         info: {
             solar_born: "Solar Born",
             desc: "Description",
+        },
+        a11y: {
+            site_title: "One Among Us",
+            skip_to_content: "Skip to main content",
+            nav_label: "Primary navigation",
+            search_placeholder: "Search for...",
+            date_range_placeholder: "Select a range",
+            switch_to_list: "Switch to list layout",
+            switch_to_grid: "Switch to grid layout",
+            search_results: "{count} profiles shown",
+            search_no_results: "No matching profiles found",
+            open_gallery: "Open photo gallery ({count} photos)",
+            blur_toggle: "Toggle blurred content warning",
+            spoiler_toggle: "Toggle spoiler",
+            field_name: "Field name",
+            field_value: "Field value",
+            website_name: "Platform name",
+            website_url: "Website URL",
+            page_about: "Contact",
+            page_edit: "Edit {id}",
+            page_backup: "{id} Backup",
+            page_404: "Page Not Found",
         },
     },
     "zh_hans": {
@@ -257,10 +308,22 @@ export const i18n = {
         button: {
             light: "亮色",
             dark: "暗色",
+            switch_to_dark: "切换到暗色主题",
+            switch_to_light: "切换到亮色主题",
             top: "回到顶部",
-            language: "其他语言"
+            language: "其他语言",
+            close: "关闭",
+            flower: "献花",
+            flowered: "今日已献花",
+            flowers_count: "朵花",
+            edit: "编辑条目",
+            show_solar: "切换为公历生日",
+            show_lunar: "切换为农历生日",
+            switch_profile: "切换到关联条目",
+            controls_label: "页面控制",
         },
         markdown_tooltip: {
+            toolbar: "文本格式工具栏",
             bold: "加粗",
             italic: "斜体",
             underline: "下划线",
@@ -271,6 +334,28 @@ export const i18n = {
         info: {
             solar_born: "公历生日",
             desc: "简介",
+        },
+        a11y: {
+            site_title: "那些秋叶 - One Among Us",
+            skip_to_content: "跳到主要内容",
+            nav_label: "主导航",
+            search_placeholder: "搜索...",
+            date_range_placeholder: "选择日期范围",
+            switch_to_list: "切换为列表视图",
+            switch_to_grid: "切换为网格视图",
+            search_results: "当前显示 {count} 位伙伴",
+            search_no_results: "未找到匹配的伙伴",
+            open_gallery: "打开相册（共 {count} 张照片）",
+            blur_toggle: "显示或隐藏模糊内容",
+            spoiler_toggle: "显示或隐藏黑幕内容",
+            field_name: "字段名称",
+            field_value: "字段内容",
+            website_name: "平台名称",
+            website_url: "网站链接",
+            page_about: "联系",
+            page_edit: "编辑 {id}",
+            page_backup: "{id} 备份",
+            page_404: "页面未找到",
         },
     },
     "zh_hant": {
@@ -350,10 +435,22 @@ export const i18n = {
         button: {
             light: "亮顏色",
             dark: "暗顏色",
+            switch_to_dark: "切換至暗色主題",
+            switch_to_light: "切換至亮色主題",
             top: "返回頁首",
-            language: "其他言語"
+            language: "其他言語",
+            close: "關閉",
+            flower: "獻花",
+            flowered: "今日已獻花",
+            flowers_count: "朵花",
+            edit: "編輯條目",
+            show_solar: "切換為公曆生日",
+            show_lunar: "切換為農曆生日",
+            switch_profile: "切換到關聯條目",
+            controls_label: "頁面控制",
         },
         markdown_tooltip: {
+            toolbar: "文字格式工具列",
             bold: "加粗",
             italic: "斜體",
             underline: "下劃綫",
@@ -364,6 +461,28 @@ export const i18n = {
         info: {
             solar_born: "公曆生日",
             desc: "簡介",
+        },
+        a11y: {
+            site_title: "那些秋葉 - One Among Us",
+            skip_to_content: "跳至主要內容",
+            nav_label: "主導覽",
+            search_placeholder: "搜尋...",
+            date_range_placeholder: "選擇日期範圍",
+            switch_to_list: "切換為列表檢視",
+            switch_to_grid: "切換為網格檢視",
+            search_results: "目前顯示 {count} 位夥伴",
+            search_no_results: "找不到符合的夥伴",
+            open_gallery: "開啟相簿（共 {count} 張相片）",
+            blur_toggle: "顯示或隱藏模糊內容",
+            spoiler_toggle: "顯示或隱藏劇透內容",
+            field_name: "欄位名稱",
+            field_value: "欄位內容",
+            website_name: "平台名稱",
+            website_url: "網站連結",
+            page_about: "聯繫",
+            page_edit: "編輯 {id}",
+            page_backup: "{id} 備份",
+            page_404: "找不到頁面",
         },
     }
 }

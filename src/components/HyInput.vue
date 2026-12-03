@@ -9,7 +9,7 @@
         :class="modelValue ? 'has-text' : ''"
     >
         <input
-            id="hy-input-inner"
+            :id="inputId"
             class="hy-input-inner"
             :value="modelValue"
             v-bind="$attrs"
@@ -17,15 +17,19 @@
             @input="passInput(($event.target as HTMLInputElement).value)"
         >
         <div class="hy-input-placeholder">
-            <label for="hy-input-inner">{{ placeholder }}</label>
+            <label :for="inputId">{{ placeholder }}</label>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import {useId} from 'vue'
+
 defineOptions({
     name: "HyInputField"
 })
+
+const inputId = useId()
 
 defineProps<{
     modelValue?: string
@@ -44,6 +48,8 @@ function passInput(value: string) {
 </script>
 
 <style lang="sass" scoped>
+@use "@/css/colors" as *
+
 *
     transition: all .25s ease
 
@@ -76,6 +82,10 @@ input:focus
 
     .hy-input-placeholder
         background-color: red
+
+input:focus-visible
+    outline: 2px solid $color-text-main
+    outline-offset: 2px
 
 // Placeholder (From Vuesax)
 .hy-input-placeholder
@@ -116,4 +126,26 @@ input:focus ~ .hy-input-placeholder, .has-text .hy-input-placeholder
     input
         background-color: hsl(35, 77%, 12%)
         color: #cdd6f4
+
+    input:focus-visible
+        outline-color: $color-text-dark-main
+
+@media (prefers-contrast: more)
+    input
+        background-color: $color-bg-4
+        color: $color-text-main
+        border: 1px solid $color-text-main
+
+    .hy-input-placeholder
+        opacity: 0.9
+        color: $color-text-light
+
+    [data-theme="dark"]
+        input
+            background-color: $color-bg-dark-5
+            color: $color-text-dark-main
+            border-color: $color-text-dark-main
+
+        .hy-input-placeholder
+            color: $color-text-dark-light
 </style>

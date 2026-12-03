@@ -1,6 +1,6 @@
 <template>
-    <main id="About">
-        <div class="markdown-content" style="margin: 10px min(4vw, 40px)" v-html="html"/>
+    <main id="main-content" tabindex="-1">
+        <div id="About" class="markdown-content" style="margin: 10px min(4vw, 40px)" v-html="html"/>
     </main>
 </template>
 

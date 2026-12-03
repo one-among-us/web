@@ -1,6 +1,6 @@
 <template>
     <a class="backup button anim" :href="computedUrl">
-        <i class="icon" :class="icon ? icon : `fab fa-${platform}`"></i>
+        <i class="icon" :class="icon ? icon : `fab fa-${platform}`" aria-hidden="true"></i>
         <span class="text">{{ computedText }}</span>
     </a>
 </template>
@@ -76,4 +76,22 @@ const computedText = computed(() => {
         .icon
             background-color: rgb(89 64 20)
             text-shadow: rgba(255, 255, 255, 0.125) 0 5px 6px
+
+@media (prefers-contrast: more)
+    .backup
+        border: 1px solid $color-text-main
+
+        .icon
+            color: $color-text-main
+            background-color: transparent
+            text-shadow: none
+
+    [data-theme="dark"]
+        .backup
+            border-color: $color-text-dark-main
+
+            .icon
+                color: $color-text-dark-main
+                background-color: transparent
+                text-shadow: none
 </style>

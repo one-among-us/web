@@ -1,6 +1,6 @@
 <template>
-    <button class="random clickable hy-button" v-on:click="goBirth">
-        <Icon class="iconR" icon="tabler:candy"/>
+    <button type="button" class="random clickable hy-button" v-on:click="goBirth">
+        <Icon class="iconR" icon="tabler:candy" aria-hidden="true"/>
         <span class="textR">{{ t.birthday.birthday.replace('{0}', name) }}</span>
     </button>
 </template>

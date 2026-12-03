@@ -1,18 +1,22 @@
 <template>
-    <div>
+    <main id="main-content" tabindex="-1">
         <div id="EditInfo" v-if="loaded">
-            <div class="head-text info">{{ t.nav_profile_card }}</div>
+            <h1 class="head-text info">{{ t.nav_profile_card }}</h1>
             <div id="id">@{{ userid }}</div>
 
             <!-- Language tabs -->
-            <div class="lang-tabs" role="tablist">
-                <button v-for="lang in langs" :key="lang.key"
+            <div class="lang-tabs" role="tablist" :aria-label="t.button.language">
+                <button v-for="(lang, idx) in langs" :key="lang.key"
+                     ref="tabButtons"
+                     type="button"
                      :id="'tab-' + lang.key"
                      class="lang-tab" :class="{ active: activeLang === lang.key }"
                      role="tab"
+                     :tabindex="activeLang === lang.key ? 0 : -1"
                      :aria-selected="activeLang === lang.key"
                      :aria-controls="'panel-' + lang.key"
-                     @click="activeLang = lang.key">
+                     @click="activeLang = lang.key"
+                     @keydown="handleTabKeyDown($event, idx)">
                     {{ lang.label }}
                 </button>
             </div>
@@ -21,26 +25,26 @@
             <template v-for="lang in langs" :key="lang.key">
                 <div v-show="activeLang === lang.key" :id="'panel-' + lang.key" role="tabpanel" :aria-labelledby="'tab-' + lang.key">
                     <div class="fields info">
-                        <div class="input-box" v-for="item in editInfoMap[lang.key]" :key="item._id">
-                            <input class="key" v-model="item.k" @change="changeInfo(lang.key)"/>
-                            <input class="value" v-model="item.v" @change="changeInfo(lang.key)"/>
+                        <div class="input-box" v-for="(item, idx) in editInfoMap[lang.key]" :key="item._id">
+                            <input class="key" v-model="item.k" :aria-label="`${t.a11y.field_name} (${lang.label}) ${idx + 1}`" @change="changeInfo(lang.key)"/>
+                            <input class="value" v-model="item.v" :aria-label="item.k ? `${item.k} (${lang.label})` : `${t.a11y.field_value} (${lang.label}) ${idx + 1}`" @change="changeInfo(lang.key)"/>
                         </div>
                     </div>
                 </div>
             </template>
 
-            <div class="head-text websites">{{ t.nav_website }}</div>
+            <h2 class="head-text websites">{{ t.nav_website }}</h2>
             <div class="fields websites">
-                <div class="input-box" v-for="web in editWebsites" :key="web._id">
-                    <input class="key" v-model="web.k" @change="changeWebsites"/>
-                    <input class="value" v-model="web.v" @change="changeWebsites"/>
+                <div class="input-box" v-for="(web, idx) in editWebsites" :key="web._id">
+                    <input class="key" v-model="web.k" :aria-label="`${t.a11y.website_name} ${idx + 1}`" @change="changeWebsites"/>
+                    <input class="value" v-model="web.v" :aria-label="web.k ? `${web.k} (${t.a11y.website_url})` : `${t.a11y.website_url} ${idx + 1}`" @change="changeWebsites"/>
                 </div>
             </div>
-            <button class="button submit" @click="submitBtn">{{ t.nav_submit }}</button>
+            <button type="button" class="button submit" @click="submitBtn">{{ t.nav_submit }}</button>
         </div>
 
         <SubmitPrompt v-if="submitParams" @submit="submitRequest" @close="() => submitParams = null"/>
-    </div>
+    </main>
 </template>
 
 <script setup lang="ts">
@@ -93,6 +97,20 @@ const userid = toRef(props, 'userid')
 const loaded = ref(false)
 const langs = langDefs
 const activeLang = ref<string>(getLang())
+const tabButtons = ref<HTMLButtonElement[]>([])
+
+function handleTabKeyDown(e: KeyboardEvent, idx: number) {
+    let nextIdx = -1
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % langs.length
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + langs.length) % langs.length
+    else if (e.key === 'Home') nextIdx = 0
+    else if (e.key === 'End') nextIdx = langs.length - 1
+    if (nextIdx >= 0) {
+        e.preventDefault()
+        activeLang.value = langs[nextIdx].key
+        tabButtons.value[nextIdx]?.focus()
+    }
+}
 const editInfoMap = reactive(Object.fromEntries(
     langDefs.map(l => [l.key, []])
 ) as Record<Lang, KVPair[]>)
@@ -385,6 +403,7 @@ initEditInfoData()
     .head-text
         font-weight: bold
         font-size: 1.2em
+        margin: 0
 
     .head-text.websites
         margin-top: 20px
@@ -410,7 +429,8 @@ initEditInfoData()
             font-weight: bold
 
         input:focus-visible
-            outline: solid $color-text-light
+            outline: 2px solid $color-text-main
+            outline-offset: 1px
 
     .button.submit
         margin-top: 30px
@@ -469,7 +489,8 @@ initEditInfoData()
                 background-color: $color-bg-dark-6
 
             input:focus-visible
-                outline: solid $color-text-dark-light
+                outline: 2px solid $color-text-dark-main
+                outline-offset: 1px
 
         .lang-tab
             background-color: $color-bg-dark-4
@@ -480,6 +501,35 @@ initEditInfoData()
 
         .button.submit
             background-color: $color-bg-dark-6
+
+@media (prefers-contrast: more)
+    #EditInfo
+        border: 2px solid $color-text-main
+
+        .lang-tab
+            border: 1px solid $color-text-main
+
+        .lang-tab.active
+            border-width: 2px
+
+        .input-box input
+            border: 1px solid $color-text-main
+
+        .button.submit
+            border: 2px solid $color-text-main
+
+    [data-theme="dark"]
+        #EditInfo
+            border-color: $color-text-dark-main
+
+            .lang-tab
+                border-color: $color-text-dark-main
+
+            .input-box input
+                border-color: $color-text-dark-main
+
+            .button.submit
+                border-color: $color-text-dark-main
 </style>
 
 <style lang="sass">

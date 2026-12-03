@@ -1,13 +1,13 @@
 <template>
-    <div>
+    <main id="main-content" tabindex="-1">
         <TgBlog id="profile-page" :posts-url="postsUrl" :posts-data="postsData" v-if="postsUrl">
             <ChannelBackupButton class="heading" :text="t.backup.back" icon="icon-back"
                                  :url="`/profile/${userid}`"/>
         </TgBlog>
-        <div v-if="error">
+        <div v-if="error" role="alert">
             {{ t.backup.error }}
         </div>
-    </div>
+    </main>
 </template>
 
 <script setup lang="ts">

@@ -30,6 +30,7 @@ generateFireworks()
 <template>
     <div
         class="firework"
+        aria-hidden="true"
         v-for="firework of fireworks"
         :key="firework.id"
         v-bind:id="'firework' + firework.id"

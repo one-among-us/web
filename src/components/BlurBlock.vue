@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue'
+import {t} from '@/logic/config'
 
 const props = defineProps<{
     hover?: boolean
@@ -13,14 +14,18 @@ onMounted(() => {
     isblur.value = true;
 })
 
-function click() {
-    if (props.hover) return;
+function toggle() {
     if (isblur.value) {
         blur.value = 'filter: none;';
     } else {
         blur.value = 'filter: blur(5px);';
     }
     isblur.value = !isblur.value;
+}
+
+function click() {
+    if (props.hover) return;
+    toggle();
 }
 
 function hovering() {
@@ -39,7 +44,21 @@ function leave() {
 </script>
 
 <template>
-    <div class="blur" v-bind:style="blur" v-on:click="click()" v-on:mouseover="hovering()" v-on:mouseleave="leave()">
+    <div
+        class="blur"
+        role="button"
+        tabindex="0"
+        :aria-expanded="!isblur"
+        :aria-label="t.a11y.blur_toggle"
+        v-bind:style="blur"
+        v-on:click="click()"
+        v-on:keydown.enter.prevent="toggle()"
+        v-on:keydown.space.prevent="toggle()"
+        v-on:mouseover="hovering()"
+        v-on:mouseleave="leave()"
+        v-on:focusin="hovering()"
+        v-on:focusout="leave()"
+    >
         <slot />
     </div>
 </template>

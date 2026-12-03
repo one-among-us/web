@@ -4,10 +4,12 @@
         <transition name="collapse">
             <div id="add-comment" v-show="showInputArea">
         <textarea id="comment-textarea" v-model="textInput" :placeholder="t.nav_comment_placeholder"
-                  @input="resizeInput" ref="input"/>
+                  :aria-label="t.nav_comment_placeholder" @input="resizeInput" ref="input"/>
                 <div id="send-comment-btn" v-if="textInput.length > 0">
                     <span class="char-count unselectable">{{ textInput.length }} {{ t.nav_comment_status }}</span>
-                    <IFasPaperPlane class="icon" @click="btnSend"/>
+                    <button type="button" @click="btnSend" class="unstyled-button" :aria-label="t.nav_submit">
+                        <IFasPaperPlane class="icon" aria-hidden="true"/>
+                    </button>
                 </div>
                 <MarkdownTooltip text-area-id="comment-textarea"></MarkdownTooltip>
             </div>
@@ -129,7 +131,7 @@ onMounted(() => {
         margin-left: 10px
 
     .from.anonymous
-        color: color.adjust($color-text-light, $lightness: 20%)
+        color: var(--oau-text-anonymous, #{color.adjust(rgba(166, 134, 89, 0.84), $lightness: 20%)})
 
     .replies
         .reply-title
@@ -232,7 +234,7 @@ onMounted(() => {
             color: $color-text-dark-light
 
         .from.anonymous
-            color: color.adjust($color-text-dark-light, $lightness: -20%)
+            color: var(--oau-text-dark-anonymous, #{color.adjust(rgba(255, 225, 185, 0.9), $lightness: -20%)})
 
         .replies
             .reply-title
@@ -258,4 +260,22 @@ onMounted(() => {
         background: $color-bg-dark-6
         border-color: $color-text-dark-light
         color: $color-text-dark-main
+
+@media (prefers-contrast: more)
+    #add-comment
+        textarea
+            border: 1px solid $color-text-main
+            background: $color-bg-4
+
+        textarea::placeholder
+            opacity: 1
+
+    [data-theme="dark"]
+        #add-comment
+            textarea
+                border: 1px solid $color-text-dark-main
+                background: $color-bg-dark-5 !important
+
+            textarea::placeholder
+                opacity: 1
 </style>

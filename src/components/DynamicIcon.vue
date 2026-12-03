@@ -1,7 +1,7 @@
 <template>
-    <i v-if="getIcon(icon)" :class="getIcon(icon)"></i>
-    <Icon v-else-if="getIconifyIcon(icon)" :icon="getIconifyIcon(icon)"/>
-    <IFasLink v-else/>
+    <i v-if="getIcon(icon)" :class="getIcon(icon)" aria-hidden="true"></i>
+    <Icon v-else-if="getIconifyIcon(icon)" :icon="getIconifyIcon(icon)" aria-hidden="true"/>
+    <IFasLink v-else aria-hidden="true"/>
 </template>
 
 <script setup lang="ts">

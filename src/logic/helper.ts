@@ -152,7 +152,7 @@ export function toast(title: string, text: string, img: string, background: stri
         position: "top-end",
         title: title,
         text: text,
-        iconHtml: `<img style="width: ${width}px;height: ${height}px;border: none" src="${img}"></img>`,
+        iconHtml: `<img alt="" style="width: ${width}px;height: ${height}px;border: none" src="${img}"></img>`,
         iconColor: "#00000000",
         background: background,
         timer: 5000,

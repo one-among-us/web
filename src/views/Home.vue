@@ -1,32 +1,37 @@
 <template>
     <div>
         <div id="home" :class="clicked ? 'clicked' : ''">
+            <main id="main-content" tabindex="-1">
 
-            <!-- If needed, delete 3 lines below. -->
+                <!-- If needed, delete 3 lines below. -->
 
-            <article class="introduction markdown-content" v-html="tdorCommentView" v-if="isShowCommentsEntry()"></article>
+                <article class="introduction markdown-content" v-html="tdorCommentView" v-if="isShowCommentsEntry()"></article>
 
-            <article class="introduction markdown-content" v-html="tdorTop" v-if="!isDeadlinePassed()"></article>
+                <article class="introduction markdown-content" v-html="tdorTop" v-if="!isDeadlinePassed()"></article>
 
-            <TdorComments v-if="!isDeadlinePassed()"/>
+                <TdorComments v-if="!isDeadlinePassed()"/>
 
-            <article class="introduction markdown-content" v-html="htmlTop"></article>
+                <article class="introduction markdown-content" v-html="htmlTop"></article>
 
-            <main>
                 <div class=randomButtons>
                     <RandomPerson class="randomP"/>
                     <BirthdayButton class="randomP" v-for="i of birthdayList" :key="i[0]" :id="i[0]" :name="i[1]"/>
                 </div>
 
                 <div class="search-bar">
-                    <Icon class="search-icon" icon="mynaui:search-hexagon" v-on:click="updateSearch"/>
-                    <input class="search-input" v-model="searchKey" v-on:input="updateSearch" placeholder="Search for..." aria-label="Search for..." />
-                    <VueDatePicker range model-auto class="search-date" placeholder="Select a range"
-                                   v-model="dateRange" @update:model-value="updateSearch" :aria-labels="{ input: 'Select a range' }" :time-config="{ enableTimePicker: false }"/>
-                    <button class="layout-toggle" @click="toggleLayout" :title="isGridLayout ? 'Switch to List Layout' : 'Switch to Grid Layout'">
-                        <Icon :icon="isGridLayout ? 'mynaui:list' : 'mynaui:grid'" />
+                    <Icon class="search-icon" icon="mynaui:search-hexagon" aria-hidden="true"/>
+                    <input class="search-input" v-model="searchKey" v-on:input="updateSearch" :placeholder="t.a11y.search_placeholder" :aria-label="t.a11y.search_placeholder" />
+                    <VueDatePicker range model-auto class="search-date" :placeholder="t.a11y.date_range_placeholder"
+                                   v-model="dateRange" @update:model-value="updateSearch" :aria-labels="{ input: t.a11y.date_range_placeholder }" :time-config="{ enableTimePicker: false }"/>
+                    <button type="button" class="layout-toggle" @click="toggleLayout"
+                            :title="isGridLayout ? t.a11y.switch_to_list : t.a11y.switch_to_grid"
+                            :aria-label="isGridLayout ? t.a11y.switch_to_list : t.a11y.switch_to_grid"
+                            :aria-pressed="!isGridLayout">
+                        <Icon :icon="isGridLayout ? 'mynaui:list' : 'mynaui:grid'" aria-hidden="true" />
                     </button>
                 </div>
+
+                <div class="sr-only" aria-live="polite" aria-atomic="true">{{ searchStatus }}</div>
 
                 <Loading v-if="isLoading"/>
 
@@ -34,11 +39,11 @@
                     <div class="profile" v-for="p in people" :key="p.id" role="listitem">
                         <!-- Grid Layout -->
                         <template v-if="isGridLayout">
-                            <div class="back"/>
+                            <div class="back" aria-hidden="true"/>
                             <transition name="fade" @after-leave="() => switchPage(p)">
-                                <div class="front" v-if="clicked !== p.name">
-                                    <canvas v-bind:id="p.id + '-canvas'" class="blur clickable" aria-hidden="true"></canvas>
-                                    <img :src="profileUrl(p)" draggable="false" :alt="p.name" class="profile-image clickable"
+                                <div class="front" v-if="clicked !== p.name" aria-hidden="true">
+                                    <canvas v-bind:id="p.id + '-canvas'" class="blur clickable"></canvas>
+                                    <img :src="profileUrl(p)" draggable="false" alt="" class="profile-image clickable"
                                          @click.exact="() => { if (!clicked) { clicked = p.name; } return false }"
                                          v-on:load="isLoading = false">
                                 </div>
@@ -48,14 +53,14 @@
                                @keydown="(e) => handleProfileKeyDown(e, p)"
                                :aria-label="p.name"
                                class="profile-link"></a>
-                            <div class="name font-custom" ref="bookmarkTexts">{{ p.name }}</div>
-                            <div class="bookmark" ref="bookmark"/>
+                            <div class="name font-custom" ref="bookmarkTexts" aria-hidden="true">{{ p.name }}</div>
+                            <div class="bookmark" ref="bookmark" aria-hidden="true"/>
                         </template>
 
                         <!-- List Layout -->
                         <template v-else>
-                            <div class="profile-card-content">
-                                <div class="avatar-container" aria-hidden="true">
+                            <div class="profile-card-content" aria-hidden="true">
+                                <div class="avatar-container">
                                      <div class="back"/>
                                      <transition name="fade" @after-leave="() => switchPage(p)">
                                          <div class="front" v-if="clicked !== p.name">
@@ -74,7 +79,7 @@
                             <a :href="`/profile/${p.id}`"
                                @click.exact.prevent.stop="() => { if (!clicked) { clicked = p.name; } return false }"
                                @keydown="(e) => handleProfileKeyDown(e, p)"
-                               :aria-label="p.name"
+                               :aria-label="getProfileAriaLabel(p)"
                                class="profile-link-overlay"></a>
                         </template>
                     </div>
@@ -102,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, onUpdated, ref} from 'vue'
+import {computed, onMounted, onUpdated, ref} from 'vue'
 import htmlBottomEn from "@/assets/home-bottom.en.md";
 import htmlBottomRaw from "@/assets/home-bottom.md";
 import htmlBottomHant from "@/assets/home-bottom.zh_hant.md";
@@ -118,7 +123,7 @@ import tdorTopHant from "@/assets/tdor-top.zh_hant.md";
 import BirthdayButton from '@/components/buttons/BirthdayButton.vue'
 import Loading from '@/components/Loading.vue';
 import RandomPerson from '@/components/RandomPerson.vue';
-import {dataHost, getLang, peopleUrl, replaceUrlVars} from "@/logic/config";
+import {dataHost, getLang, peopleUrl, replaceUrlVars, t} from "@/logic/config";
 import {Person, PersonMeta} from "@/logic/data";
 import {fitText} from "@/logic/dom_utils";
 import {handleEasterEgg, isEaster} from "@/logic/easterEgg";
@@ -280,7 +285,8 @@ function initHomeData() {
             people.value = isShuffle.value ? shuffle(people.value) : people.value
             const now = new Date();
             const pros = ((now.getDate() == 1) && (now.getMonth() + 1 == 4)) ? 0.5 : 0.05;
-            if (isEaster() && (gaussian() < pros)) scheduledLoopTask(1500, () => {
+            const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion && isEaster() && (gaussian() < pros)) scheduledLoopTask(1500, () => {
                 people.value = gaussian_shuffle(people.value)
             })
 
@@ -347,6 +353,19 @@ function getPersonDesc(p: PersonMeta): string {
     }
     return p.sortKey || '';
 }
+
+function getProfileAriaLabel(p: PersonMeta): string {
+    const desc = getPersonDesc(p);
+    return desc ? `${p.name}, ${desc}` : p.name;
+}
+
+const searchStatus = computed(() => {
+    if (!fullPeople.value.length) return '';
+    const hasFilter = searchKey.value.trim().length > 0 || (dateRange.value && dateRange.value.length >= 2);
+    if (!hasFilter) return '';
+    if (people.value.length === 0) return t.a11y.search_no_results;
+    return t.a11y.search_results.replace('{count}', String(people.value.length));
+})
 
 function switchPage(p: PersonMeta): void {
     info(`switchPage(${p.id})`)
@@ -435,7 +454,6 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         width: 28px
         height: 28px
         color: $color-text-main
-        cursor: pointer
 
     .search-input
         width: calc(50% - 68px)
@@ -444,14 +462,14 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         background-color: rgba(0, 0, 0, 0.05)
         border-radius: 10px
         border: none
-        outline: $color-text-main
+        outline: none
         font-size: 16px
         text-indent: 5px
         padding: 6px 30px 6px 12px
 
-        &:active
-            outline: $color-text-main
-            border: none
+        &:focus-visible
+            outline: 2px solid $color-text-main
+            outline-offset: 2px
 
     .search-date
         width: calc(50% - 68px)
@@ -533,6 +551,11 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         inset: 0
         z-index: 10
         cursor: pointer
+        border-radius: 4px
+
+        &:focus-visible
+            outline: 2px solid $color-text-main
+            outline-offset: 4px
 
     .front, .back
         border: 10px solid white
@@ -585,8 +608,8 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         border: 1px solid rgba(0, 0, 0, 0.06)
         height: 82px
         overflow: visible
-        // Hover animation
-        &:hover
+        // Hover & keyboard focus animation
+        &:hover, &:focus-within
             background: rgba(0, 0, 0, 0.05)
             transform: translateY(-2px)
             .front
@@ -605,6 +628,10 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         inset: 0
         z-index: 20
         cursor: pointer
+
+        &:focus-visible
+            outline: 2px solid $color-text-main
+            outline-offset: 2px
 
     .avatar-container
         position: relative
@@ -639,7 +666,7 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
     .description
         margin-top: 4px
         font-size: 13px
-        color: rgba($color-text-main, 0.75)
+        color: var(--oau-text-desc, rgba(112, 81, 42, 0.75))
         display: -webkit-box
         -webkit-line-clamp: 2
         -webkit-box-orient: vertical
@@ -714,12 +741,17 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
         .profile
             background: rgba(255, 255, 255, 0.03)
             border-color: rgba(255, 255, 255, 0.08)
-            &:hover
+            &:hover, &:focus-within
                 background: rgba(255, 255, 255, 0.06)
+        .profile-link-overlay:focus-visible
+            outline-color: $color-text-dark-main
         .name
             color: $color-text-dark-main
         .description
-            color: rgba($color-text-dark-main, 0.7)
+            color: var(--oau-text-dark-desc, rgba(243, 184, 166, 0.7))
+
+    .profile-link:focus-visible
+        outline-color: $color-text-dark-main
 
     .search-bar
         .search-icon
@@ -727,6 +759,34 @@ function handleProfileKeyDown(e: KeyboardEvent, p: PersonMeta) {
 
         .search-input
             color: $color-text-dark-main
-            outline: $color-text-dark-main
             background: rgba(255, 255, 255, 0.05)
+
+            &:focus-visible
+                outline-color: $color-text-dark-main
+
+@media (prefers-contrast: more)
+    .search-bar
+        .search-input
+            border: 1px solid $color-text-main
+            background-color: $color-bg-4
+
+        .layout-toggle
+            border-color: $color-text-main
+
+    #profiles.list-layout .profile
+        border-color: $color-text-main
+        background: $color-bg-5
+
+    [data-theme="dark"]
+        .search-bar
+            .search-input
+                border-color: $color-text-dark-main
+                background: $color-bg-dark-5
+
+            .layout-toggle
+                border-color: $color-text-dark-main
+
+        #profiles.list-layout .profile
+            border-color: $color-text-dark-main
+            background: $color-bg-dark-5
 </style>

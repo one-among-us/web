@@ -1,6 +1,6 @@
 <template>
-    <button class="random clickable hy-button" v-on:click="rand">
-        <Icon class="iconR" icon="lets-icons:sort-random-light"/>
+    <button type="button" class="random clickable hy-button" v-on:click="rand">
+        <Icon class="iconR" icon="lets-icons:sort-random-light" aria-hidden="true"/>
         <span class="textR">{{ i18n.random }}</span>
     </button>
 </template>

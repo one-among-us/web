@@ -1,17 +1,26 @@
 <template>
-    <button type="button" class="clickable hy-button round-button theme-button" :key="theme" v-on:click="changeTheme()" :title="t.button[getTheme()]">
-        <Icon class="iconR" icon="mynaui:sun" v-if="theme != 'dark'"/>
-        <Icon class="iconR" icon="mynaui:moon" v-else/>
+    <button
+        type="button"
+        class="clickable hy-button round-button theme-button"
+        :key="theme"
+        v-on:click="changeTheme()"
+        :title="themeLabel"
+        :aria-label="themeLabel"
+        :aria-pressed="theme === 'dark'"
+    >
+        <Icon class="iconR" icon="mynaui:sun" v-if="theme != 'dark'" aria-hidden="true"/>
+        <Icon class="iconR" icon="mynaui:moon" v-else aria-hidden="true"/>
     </button>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import {applyTheme, getTheme, setTheme} from "@/logic/theme";
 import {t} from "@/logic/config";
 import {Icon} from '@iconify/vue';
 
 const theme = ref(getTheme())
+const themeLabel = computed(() => theme.value === 'dark' ? t.button.switch_to_light : t.button.switch_to_dark)
 
 function changeTheme(): void {
     if (theme.value == 'dark') {

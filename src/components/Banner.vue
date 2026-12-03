@@ -14,7 +14,7 @@ defineProps<{
     <div
         class="banner">
         <div class="img-container">
-            <img :src="data.icon"/>
+            <img :src="data.icon" alt=""/>
         </div>
         <div class="content">
             <h3 v-text="data.title"/>
