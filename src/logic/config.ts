@@ -15,7 +15,11 @@ export function backupUrl(id: string, platform: string): string {
 }
 
 export function replaceUrlVars(str: string, id: string): string {
-    return str.replace(/\${dataHost}/g, dataHost).replace(/\${path}/g, peopleUrl(id))
+    return str
+        .replace(/\${dataHost}\s*(?=\/)/g, dataHost)
+        .replace(/\${dataHost}/g, dataHost)
+        .replace(/\${path}\s*(?=\/)/g, peopleUrl(id))
+        .replace(/\${path}/g, peopleUrl(id))
 }
 
 const zhMap = { 'zh-tw': 'zh_hant', 'zh-hk': 'zh_hant', 'zh-sg': 'zh_hans', 'zh-cn': 'zh_hans', 'en': 'en' }
