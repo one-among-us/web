@@ -36,7 +36,7 @@ String.prototype.parent = function () {
 }
 
 String.prototype.file_name = function () {
-  const split = this.replace("\\", "/").split("/")
+  const split = this.replaceAll("\\", "/").split("/")
   return split[split.length - 1]
 }
 
